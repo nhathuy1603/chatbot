@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>German → Vietnamese Live</title>
+
+<style>
+body{
+font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto;
+background:#0f172a;
+color:white;
+padding:20px;
+}
+.card{
+background:#111827;
+padding:16px;
+border-radius:12px;
+margin-bottom:15px;
+}
+.label{
+opacity:.7;
+font-size:13px;
+margin-bottom:6px
+}
+.text{
+font-size:18px;
+line-height:1.5
+}
+button{
+padding:14px 20px;
+border:none;
+border-radius:10px;
+font-size:16px;
+margin-top:10px;
+background:#16a34a;
+color:white;
+}
+</style>
+
+</head>
+
+<body>
+
+<h2>🇩🇪 German → 🇻🇳 Vietnamese Live</h2>
+
+<div class="card">
+<div class="label">Tiếng Đức</div>
+<div id="de" class="text"></div>
+</div>
+
+<div class="card">
+<div class="label">Tiếng Việt</div>
+<div id="vi" class="text"></div>
+</div>
+
+<button onclick="start()">Start Listening</button>
+
+<script>
+let rec;
+
+function start(){
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+rec = new SpeechRecognition();
+rec.lang = "de-DE";
+rec.continuous = true;
+rec.interimResults = true;
+
+rec.onresult = async e => {
+let t = e.results[e.results.length-1][0].transcript;
+
+document.getElementById("de").innerText = t;
+
+let r = await fetch(
+"https://translate.googleapis.com/translate_a/single?client=gtx&sl=de&tl=vi&dt=t&q="
++ encodeURIComponent(t)
+);
+
+let d = await r.json();
+
+document.getElementById("vi").innerText = d[0][0][0];
+};
+
+rec.start();
+}
+</script>
+
+</body>
+</html>
